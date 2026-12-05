@@ -1,0 +1,152 @@
+# Order Dashboard — Easy Silk Route BD
+
+Open **`/#admin`** on the live site (for example `https://your-site.com/#admin`) or click
+**“Order dashboard”** in the shop footer.
+
+**Demo PIN: `1976`** — change it in `src/data/orders.ts` → `ADMIN_PIN`.
+
+---
+
+## What you get
+
+| Page | What it does |
+| --- | --- |
+| **Dashboard** | Order value, order count, orders needing action, 7-day sales chart, pipeline, recent orders, best sellers, low stock |
+| **Orders** | Full table: search by ID/name/phone, filter by status and date, sort by date/value, change status, export CSV |
+| **Order detail** | Items and totals, customer contact (WhatsApp / call), address, payment, customer note, internal note, timeline, printable invoice, delete |
+| **Customers** | Every buyer, orders placed, lifetime spend, last order, direct WhatsApp link |
+| **Products** | Live catalogue, price, stock, units sold, revenue per product, low-stock list |
+| **Settings** | Contact details, PIN info, data export/backup, sample data controls, shared-database setup |
+
+Statuses: **New → Confirmed → Packed → Shipped → Delivered** (plus **Cancelled**).
+
+---
+
+## ⚠️ Read this first: where orders are stored
+
+Out of the box the shop is a **static site**. There is no server, so:
+
+- An order placed by a customer is saved in **the customer's own browser** (localStorage).
+- The dashboard reads orders from **the browser it is opened in**.
+- Therefore, on a customer's phone the order will **not** automatically appear in your dashboard.
+- The order still reaches you because the confirmation screen opens **WhatsApp** addressed to
+  **+880 1976 336 635**, with the complete order.
+
+This is fine to start: you receive orders on WhatsApp and can add them to the dashboard manually.
+For a true WordPress-style list that collects every order automatically, connect the included
+Supabase option below (free, ~10 minutes).
+
+---
+
+## Connect the shared order database (Supabase)
+
+### 1. Create the project
+1. Sign up at **https://supabase.com** (free).
+2. **New project** → name `easy-silk-route`, choose a region close to Bangladesh (Singapore).
+3. Wait for the database to be ready.
+
+### 2. Create the orders table
+Open **SQL Editor → New query**, paste and run:
+
+```sql
+create table if not exists orders (
+  id text primary key,
+  created_at timestamptz not null default now(),
+  status text not null default 'new',
+  customer_name text,
+  customer_phone text,
+  total numeric default 0,
+  payload jsonb not null
+);
+
+alter table orders enable row level security;
+
+-- The shop (public anon key) may create orders
+create policy "shop can insert orders"
+  on orders for insert to anon with check (true);
+
+-- The dashboard reads and updates orders
+create policy "dashboard can read orders"
+  on orders for select to anon using (true);
+
+create policy "dashboard can update orders"
+  on orders for update to anon using (true);
+```
+
+### 3. Paste your keys
+In Supabase open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+Edit `src/data/backend.ts`:
+
+```ts
+export const BACKEND = {
+  supabaseUrl: "https://YOUR-PROJECT.supabase.co",
+  supabaseAnonKey: "eyJhbGciOi...your-anon-key",
+  table: "orders",
+};
+```
+
+Rebuild, upload the new release, and open the dashboard. Every new order is saved to Supabase and
+picked up by **Settings → Sync now** (the dashboard also shows “Connected”).
+
+### 4. Security note
+The SQL above allows anyone with your public anon key to read orders. That is acceptable for a small
+first launch, but before scaling you should:
+
+- Use **Supabase Auth** for the owner and restrict `select`/`update` to the authenticated user.
+- Or move order creation behind an Edge Function so the customer never receives read access.
+- Never put the **service_role** key in this website.
+
+---
+
+## Changing the PIN
+
+`src/data/orders.ts`:
+
+```ts
+export const ADMIN_PIN = "1976";
+```
+
+This PIN is a simple screen lock inside the page, **not** real server authentication. The admin
+route is marked `noindex` so search engines do not list it, but anyone who knows the code could
+open the dashboard. Use Supabase Auth for real protection.
+
+---
+
+## Daily workflow
+
+1. Customer orders → WhatsApp message arrives on **+880 1976 336 635**.
+2. Confirm stock and delivery in chat; agree bKash or cash on delivery.
+3. In the dashboard mark the order **Confirmed**.
+4. Pack it, mark **Packed**, book the courier, mark **Shipped**.
+5. Mark **Delivered** when the customer receives it.
+6. Add internal notes (courier name, tracking number, substitutions).
+7. Export a CSV backup every week: **Orders → Export CSV**.
+
+---
+
+## Exporting and backups
+
+- **Orders → Export CSV** — opens in Excel / Google Sheets (UTF-8 with BOM, Bangla-safe).
+- **Settings → JSON backup** — complete copy of all orders.
+- **Settings → Remove samples** — deletes only the 12 demo orders.
+- **Settings → Clear all orders** — deletes everything; export first.
+
+---
+
+## Files involved
+
+```
+src/App.tsx                    #admin route, saves each new order
+src/components/admin/          dashboard, orders, detail, customers, products, settings
+src/data/orders.ts             statuses, demo data, PIN, order types
+src/data/backend.ts            optional Supabase connection
+src/utils/orderStore.ts        save/update/delete, CSV, invoice printing, sync
+```
+
+## Test it in 60 seconds
+
+1. Open the shop and place a test order (any details).
+2. Press **Send my order on WhatsApp** to check the message.
+3. Open `/#admin`, enter **1976**.
+4. Your test order appears under **Orders** as **New**.
+5. Change the status, add a note, open **Invoice**.

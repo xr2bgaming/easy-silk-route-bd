@@ -1,0 +1,80 @@
+NPM INSTALL FAILED? READ THE TOP, NOT THE BOTTOM
+================================================
+
+The screenshot only shows the LAST lines. The real cause is in the FIRST
+10-20 lines of:
+
+  C:\Users\<your-name>\AppData\Local\npm-cache\_logs\<date>-debug-0.log
+
+or, if you used RUN-WINDOWS.bat, the file:
+
+  npm-install.log   (in the project folder)
+
+Open it with Notepad and look for lines containing "error code" or
+"ERESOLVE" or "ETIMEDOUT" or "EPERM".
+
+------------------------------------------------
+FASTEST WORKING OPTION - NO INSTALL AT ALL
+------------------------------------------------
+Open PREVIEW.html in the extracted folder.
+That is the finished shop, already built. It needs no Node.js and no npm.
+Use it to browse/test the whole website on your PC right now.
+
+------------------------------------------------
+CAUSE 1 - NODE.JS VERSION
+------------------------------------------------
+Your screenshot shows Node v26.14.0. That is a very new "Current" release.
+This project is tested with Node.js 22 LTS.
+Install Node.js 22 LTS from https://nodejs.org (choose LTS, not Current),
+restart VS Code, then run:  npm.cmd install
+
+------------------------------------------------
+CAUSE 2 - FOLDER PATH
+------------------------------------------------
+Your path has spaces and brackets:
+  C:\Users\ashra\Desktop\New folder (3)\easy-silk-route-bd-website
+
+Move the project to a simple path, for example:
+  C:\projects\easy-silk-route
+
+Then open that folder in VS Code and run the commands again.
+Also avoid OneDrive-synced folders when installing.
+
+------------------------------------------------
+CAUSE 3 - BROKEN PARTIAL INSTALL
+------------------------------------------------
+In the project folder (Command Prompt), run:
+
+  rmdir /s /q node_modules
+  del package-lock.json
+  npm.cmd cache clean --force
+  npm.cmd install --no-audit --no-fund
+
+------------------------------------------------
+CAUSE 4 - NETWORK / REGISTRY BLOCKED
+------------------------------------------------
+Try the public registry explicitly:
+
+  npm.cmd install --registry=https://registry.npmjs.org/
+
+If that still times out, try a mirror:
+
+  npm.cmd install --registry=https://registry.npmmirror.com/
+
+Check whether a VPN, proxy, firewall or antivirus is blocking npm.
+Corporate/school Wi-Fi often blocks the npm registry.
+
+------------------------------------------------
+CAUSE 5 - POWERSHELL BLOCKING NPM
+------------------------------------------------
+Always use npm.cmd in PowerShell, or switch the VS Code terminal to
+Command Prompt (Ctrl+Shift+P -> Terminal: Select Default Profile).
+
+------------------------------------------------
+STILL STUCK? SEND THE TOP OF THE LOG
+------------------------------------------------
+Open npm-install.log, copy the first 15-20 lines
+(the lines starting with "npm error"), and share them.
+That is enough to identify the exact cause.
+
+REMEMBER: PREVIEW.html always works without any installation.

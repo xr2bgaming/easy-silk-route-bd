@@ -1,0 +1,69 @@
+EASY SILK ROUTE BD - HOW TO OPEN (WINDOWS)
+===========================================
+
+STEP 1 - EXTRACT FIRST
+  Right-click the downloaded ZIP -> "Extract All..." -> Extract.
+  Do NOT double-click files while still inside the ZIP.
+  Open the extracted folder. You should see:
+  package.json, index.html, src, RUN-WINDOWS.bat
+
+STEP 2 - UNBLOCK (only if Windows warns you)
+  Right-click the ZIP (before extracting) -> Properties ->
+  tick "Unblock" at the bottom -> Apply. Then extract again.
+  If a blue "Windows protected your PC" box appears,
+  click "More info" -> "Run anyway".
+
+SMARTSCREEN BLOCKS RUN-WINDOWS.BAT? SKIP THE FILE COMPLETELY.
+  You do not need the .bat file at all. Use VS Code:
+  1. Open the extracted folder in VS Code (File -> Open Folder).
+  2. Press Ctrl + Shift + P -> "Terminal: Select Default Profile"
+     -> choose "Command Prompt".
+  3. Open a new terminal (Ctrl + `) and run these two commands:
+
+         npm.cmd install
+         npm.cmd run dev
+
+  4. Open http://localhost:5173 - that is the shop.
+
+  The .bat file is only a shortcut for these same two commands.
+  Open it in Notepad to check - it contains no downloads or viruses.
+
+FASTEST VIEW (NO NODE, NO .BAT, NO SMARTSCREEN)
+  Double-click PREVIEW.html inside the extracted folder.
+  It opens the finished shop in your browser immediately.
+
+STEP 3 - EASIEST: NO COMMANDS
+  Double-click RUN-WINDOWS.bat
+  Wait for the black window to say it is starting,
+  then open http://localhost:5173 in your browser.
+  Close the black window / press Ctrl+C to stop.
+
+IF RUN-WINDOWS.bat DOES NOT OPEN
+  Open VS Code -> File -> Open Folder -> choose the extracted folder.
+  Then: Ctrl + Shift + P -> "Terminal: Select Default Profile" -> Command Prompt.
+  Close the terminal, open a new terminal (Ctrl + `), and run:
+
+      cmd /c RUN-WINDOWS.bat
+
+IF npm IS BLOCKED (PowerShell execution policy)
+  Use Command Prompt instead, or run these two commands:
+
+      npm.cmd install
+      npm.cmd run dev
+
+  To allow npm for your Windows user (one time, PowerShell):
+
+      Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+INSTANT PREVIEW (NO INSTALL, NO COMMANDS)
+  Double-click PREVIEW.html. It opens a built copy of the shop in your browser.
+  This is only for viewing - edit the source files with VS Code.
+
+REQUIREMENTS
+  Node.js LTS - free from https://nodejs.org
+  Internet for the first "npm install" and for the product photos.
+
+DOWNLOAD THE CODE AGAIN
+  The website has "Download source (ZIP)" in the top bar
+  and "Download source code (.zip)" in the footer.
+  The path is /easy-silk-route-bd-source.zip

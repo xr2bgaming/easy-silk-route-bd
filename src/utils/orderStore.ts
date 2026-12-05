@@ -133,13 +133,23 @@ export async function syncOrdersFromServer(): Promise<AdminOrder[] | null> {
   if (!backendConfigured()) return null;
   const remote = await fetchRemoteOrders();
   if (!remote) return null;
+
   const local = loadOrders();
+  const remoteIds = new Set(remote.map((order) => order.id));
+
+  // Orders placed on this device but missing from the server (for example when the
+  // database was connected after the sale) get uploaded on the next sync.
+  const unsynced = local.filter((order) => !order.isDemo && !remoteIds.has(order.id));
+  await Promise.all(unsynced.map((order) => pushOrderRemote(order)));
+
   const map = new Map<string, AdminOrder>();
   for (const order of local) map.set(order.id, order);
   for (const order of remote) {
     if (!order) continue;
     map.set(order.id, { ...order, isDemo: false });
   }
+  for (const order of unsynced) map.set(order.id, order);
+
   const merged = sortOrders([...map.values()]);
   persistOrders(merged);
   return merged;

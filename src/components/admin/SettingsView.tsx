@@ -3,9 +3,10 @@ import {
   backendConfigured,
   getBackendConfig,
   saveBackendConfig,
+  testBackendConnection,
 } from "../../data/backend";
 import type { AdminOrder } from "../../data/orders";
-import { SHOP_CONTACT } from "../../data/shop";
+import { SHOP_PHONE_TEL, SHOP_PHONE_WA, SHOP_CONTACT } from "../../data/shop";
 import { Icon } from "../Icons";
 import { AdminButton, AdminPageHeader } from "./shared";
 
@@ -30,11 +31,14 @@ export function SettingsView({
 }: SettingsViewProps) {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
+  const [testSteps, setTestSteps] = useState<{ label: string; ok: boolean; detail: string }[]>([]);
+  const [testing, setTesting] = useState(false);
   const [sqlCopied, setSqlCopied] = useState(false);
   const [url, setUrl] = useState(() => getBackendConfig().supabaseUrl);
   const [anonKey, setAnonKey] = useState(() => getBackendConfig().supabaseAnonKey);
   const [connectMessage, setConnectMessage] = useState("");
   const [connected, setConnected] = useState(() => backendConfigured());
+  const [savedElsewhere, setSavedElsewhere] = useState(() => getBackendConfig().supabaseUrl);
 
   const SETUP_SQL = `create table if not exists public.orders (
   id text primary key,
@@ -125,10 +129,41 @@ create index if not exists orders_created_at_idx
               </div>
             ))}
           </dl>
-          <p className="mt-3 rounded-lg bg-silk/70 px-2.5 py-2 text-[8.5px] leading-relaxed text-muted">
-            To change these details, edit <span className="font-mono">SHOP_CONTACT</span> in{" "}
-            <span className="font-mono">src/data/shop.ts</span> and rebuild.
-          </p>
+          <div className="mt-3 rounded-lg border border-line bg-silk/60 p-2.5">
+            <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-ink">
+              Order routing check
+            </p>
+            <p className="mt-1.5 text-[8.5px] text-muted">
+              Every “Send my order on WhatsApp” button opens this exact link:
+            </p>
+            <p className="mt-1 break-all rounded bg-paper px-2 py-1 font-mono text-[7.5px] text-ink">
+              https://wa.me/{SHOP_PHONE_WA}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <a
+                href={`https://wa.me/${SHOP_PHONE_WA}?text=${encodeURIComponent("Test from the order dashboard — please ignore.")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-1 text-[8px] font-semibold text-white hover:bg-ink"
+              >
+                <Icon name="whatsapp" className="h-2.5 w-2.5" />
+                Test WhatsApp
+              </a>
+              <a
+                href={`tel:${SHOP_PHONE_TEL}`}
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[8px] font-semibold text-ink hover:border-ink/40"
+              >
+                <Icon name="phone" className="h-2.5 w-2.5" />
+                Test call
+              </a>
+              <span className="font-mono text-[7.5px] text-muted">{SHOP_PHONE_WA}</span>
+            </div>
+            <p className="mt-1.5 text-[8px] leading-relaxed text-muted">
+              If this chat opens with a different name, the number is wrong. Change{" "}
+              <span className="font-mono">SHOP_PHONE_LOCAL</span> in{" "}
+              <span className="font-mono">src/data/shop.ts</span> — all links update from that one value.
+            </p>
+          </div>
         </section>
 
         <section className="rounded-xl border border-line bg-white/70 p-4">
@@ -166,7 +201,9 @@ create index if not exists orders_created_at_idx
             </span>
           </div>
           <p className="mt-2.5 text-[9.5px] leading-relaxed text-muted">
-            {connected
+            {savedElsewhere && !connected
+              ? `A connection is saved in this browser (${savedElsewhere}). Press “Sync now” to pull orders and finish connecting.`
+              : connected
               ? "Connected. New customer orders from any phone or computer are pulled into this dashboard automatically (every 30 seconds, and whenever you return to this tab)."
               : "Not connected yet. Orders are currently saved only in the browser where they were placed. Connect the free Supabase database once, and every customer order — from any phone — will appear in this dashboard automatically."}
           </p>
@@ -225,6 +262,7 @@ create index if not exists orders_created_at_idx
                     return;
                   }
                   saveBackendConfig({ supabaseUrl: cleanUrl, supabaseAnonKey: anonKey.trim(), table: "orders" });
+                  setSavedElsewhere(cleanUrl);
                   setConnected(true);
                   setConnectMessage("Saved on this device. Press “Sync now” to pull the first orders.");
                 }}
@@ -238,6 +276,7 @@ create index if not exists orders_created_at_idx
                   onClick={() => {
                     saveBackendConfig(null);
                     setConnected(false);
+                    setSavedElsewhere("");
                     setUrl("");
                     setAnonKey("");
                     setConnectMessage("Disconnected. Orders will stay in this browser only.");
@@ -282,11 +321,55 @@ create index if not exists orders_created_at_idx
             >
               {syncing ? "Syncing…" : "Sync now"}
             </AdminButton>
+            <AdminButton
+              icon="shield"
+              onClick={() => {
+                setTesting(true);
+                setTestSteps([]);
+                void testBackendConnection().then((result) => {
+                  setTesting(false);
+                  setTestSteps(result.steps);
+                  setConnected(result.steps.every((step) => step.ok));
+                  setSavedElsewhere(getBackendConfig().supabaseUrl);
+                });
+              }}
+            >
+              {testing ? "Testing…" : "Test connection"}
+            </AdminButton>
             <span className="inline-flex items-center rounded-full border border-line bg-paper px-3 py-2 text-[8.5px] font-medium text-muted">
               Guide: ORDER-DASHBOARD.md
             </span>
           </div>
           {syncMessage && <p className="mt-2 text-[8.5px] font-medium text-clay">{syncMessage}</p>}
+
+          {testSteps.length > 0 && (
+            <div className="mt-2.5 rounded-lg border border-line bg-paper/80 p-2.5">
+              <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-ink">Connection test result</p>
+              <ul className="mt-1.5 space-y-1.5">
+                {testSteps.map((step) => (
+                  <li key={step.label} className="flex items-start gap-1.5 text-[8.5px] leading-relaxed">
+                    <span
+                      className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[7px] font-bold text-white ${
+                        step.ok ? "bg-forest" : "bg-clay"
+                      }`}
+                    >
+                      {step.ok ? "✓" : "!"}
+                    </span>
+                    <span>
+                      <strong className={`font-semibold ${step.ok ? "text-forest" : "text-clay"}`}>{step.label}:</strong>{" "}
+                      <span className="break-words text-muted">{step.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[8px] leading-relaxed text-muted">
+                All four ticks green? New orders will now save to Supabase and appear here automatically.
+                If “Write (insert) permission” fails, re-run the SQL — it must include the{" "}
+                <span className="font-mono">shop can insert orders</span> policy and the{" "}
+                <span className="font-mono">grant insert</span> line.
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="rounded-xl border border-line bg-white/70 p-4">

@@ -182,6 +182,13 @@ export function AdminApp() {
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [shared, setShared] = useState<boolean>(() => backendConfigured());
+  const [savedInBrowser] = useState<boolean>(() => {
+    try {
+      return Boolean(localStorage.getItem("esr-backend-config-v1"));
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -373,12 +380,19 @@ export function AdminApp() {
         <div className="px-3 pb-3">
           <div className="rounded-lg border border-white/10 bg-white/[0.04] p-3">
             <p className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.13em] text-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold pulse-dot" />
-              Local mode
+              <span className={`h-1.5 w-1.5 rounded-full ${shared ? "bg-gold pulse-dot" : "bg-gold"}`} />
+              {shared ? "Live database" : "Local mode"}
             </p>
             <p className="mt-1.5 text-[8.5px] leading-relaxed text-silk/45">
-              Orders are saved in this browser. Connect Supabase to collect from every device.
+              {shared
+                ? "Orders from every device are saved to Supabase and synced here automatically."
+                : "Orders are saved in this browser. Connect Supabase to collect from every device."}
             </p>
+            {shared && !savedInBrowser && (
+              <p className="mt-1.5 rounded bg-gold/15 px-1.5 py-1 text-[7.5px] leading-relaxed text-gold">
+                Built into the shop: every customer order is saved here.
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setView("settings")}

@@ -77,11 +77,20 @@ export const BD_DISTRICTS = [
 /** Districts that count as "inside Dhaka" for delivery pricing. */
 export const DHAKA_ZONE = ["Dhaka", "Gazipur", "Narayanganj"];
 
+/** The shop's real mobile number, written exactly as it should be shown. */
+export const SHOP_PHONE_LOCAL = "01976733635";
+
+/** +8801976733635 — used for tel: links */
+export const SHOP_PHONE_TEL = `+88${SHOP_PHONE_LOCAL}`;
+
+/** 8801976733635 — used for wa.me links (country code, no plus, no leading 0 issue) */
+export const SHOP_PHONE_WA = `88${SHOP_PHONE_LOCAL}`;
+
 export const SHOP_CONTACT = {
   email: "hello@easysilkroutebd.com",
-  phoneDisplay: "01976733635",
-  phoneHref: "+8801976336635",
-  whatsapp: "8801976336635",
+  phoneDisplay: SHOP_PHONE_LOCAL,
+  phoneHref: SHOP_PHONE_TEL,
+  whatsapp: SHOP_PHONE_WA,
   address: "House 12, Road 5, Banani, Dhaka 1213",
   hours: "Sat–Thu · 10:00 AM – 8:00 PM",
 };

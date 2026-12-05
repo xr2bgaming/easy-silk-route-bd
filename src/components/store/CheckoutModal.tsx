@@ -12,6 +12,7 @@ import {
   type PlacedOrder,
   type Product,
 } from "../../data/shop";
+import { backendConfigured, pushOrderRemoteDetailed } from "../../data/backend";
 import { cn } from "../../utils/cn";
 import { Icon } from "../Icons";
 
@@ -58,6 +59,8 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
   const [placing, setPlacing] = useState(false);
   const [order, setOrder] = useState<PlacedOrder | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [dbState, setDbState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -77,6 +80,15 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
   const total = subtotal - discount + shipping;
   const cartCount = lines.reduce((sum, line) => sum + line.qty, 0);
   const orderCount = order ? order.lines.reduce((sum, line) => sum + line.qty, 0) : 0;
+
+  const openWhatsApp = () => {
+    setSent(true);
+    window.open(
+      `https://wa.me/${SHOP_CONTACT.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   const copyOrder = async () => {
     if (!order) return;
@@ -155,6 +167,19 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
     );
     setPlacing(false);
     setOrder(placed);
+
+    if (backendConfigured()) {
+      setDbState("saving");
+      void pushOrderRemoteDetailed({
+        ...placed,
+        status: "new",
+        notes: "",
+        timeline: [{ at: placed.createdAt, label: "Order placed" }],
+      }).then((result) => {
+        setDbState(result.ok ? "saved" : "failed");
+        if (!result.ok) console.warn("[orders] Supabase save failed", result);
+      });
+    }
   };
 
   return (
@@ -250,17 +275,63 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
                 </p>
               </div>
 
+              {dbState !== "idle" && (
+                <p
+                  className={cn(
+                    "mx-auto mt-3 flex max-w-[360px] items-center justify-center gap-1.5 rounded-full px-3 py-1 text-[8.5px] font-medium",
+                    dbState === "saved" && "bg-forest/5 text-forest",
+                    dbState === "saving" && "bg-silk text-muted",
+                    dbState === "failed" && "bg-clay/5 text-clay"
+                  )}
+                >
+                  <Icon
+                    name={dbState === "saved" ? "check" : dbState === "failed" ? "shield" : "refresh"}
+                    className={cn("h-3 w-3", dbState === "saving" && "animate-spin")}
+                  />
+                  {dbState === "saved" && "Order saved to the shop database."}
+                  {dbState === "saving" && "Saving your order…"}
+                  {dbState === "failed" && "Database save failed — please send the WhatsApp message below."}
+                </p>
+              )}
+
+              <div
+                className={cn(
+                  "mt-4 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-left text-[9px] leading-relaxed",
+                  sent
+                    ? "border-forest/25 bg-forest/5 text-forest"
+                    : "border-clay/35 bg-clay/5 text-clay"
+                )}
+                role="status"
+                aria-live="polite"
+              >
+                <Icon name={sent ? "check" : "shield"} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {sent ? (
+                    <>
+                      <strong className="font-semibold">WhatsApp opened.</strong> Now press{" "}
+                      <strong className="font-semibold">Send</strong> inside WhatsApp. If nothing opened,
+                      tap “Re-open WhatsApp” or call {SHOP_CONTACT.phoneDisplay}.
+                    </>
+                  ) : (
+                    <>
+                      <strong className="font-semibold">Your order has not reached us yet.</strong> Tap{" "}
+                      <strong className="font-semibold">Send my order on WhatsApp</strong> and press Send
+                      inside WhatsApp. Orders arrive at {SHOP_CONTACT.phoneDisplay}.
+                    </>
+                  )}
+                </span>
+              </div>
+
               <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-                <a
-                  href={`https://wa.me/${SHOP_CONTACT.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
                   className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3.5 text-[11.5px] font-semibold text-white shadow-[0_8px_20px_rgba(18,55,44,0.2)] transition-colors hover:bg-ink sm:w-auto"
                 >
                   <Icon name="whatsapp" className="h-4 w-4 text-gold" />
-                  Send my order on WhatsApp
+                  {sent ? "Re-open WhatsApp" : "Send my order on WhatsApp"}
                   <Icon name="arrow-up-right" className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                </button>
                 <a
                   href={`tel:${SHOP_CONTACT.phoneHref}`}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 px-5 py-3.5 text-[11px] font-semibold text-ink transition-colors hover:bg-silk sm:hidden"
@@ -290,6 +361,7 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
                 <span className="hidden h-3 w-px bg-line sm:block" />
                 <a
                   href={`mailto:${SHOP_CONTACT.email}?subject=${encodeURIComponent(`New order ${order.id} — Easy Silk Route BD`)}&body=${encodeURIComponent(whatsappMessage)}`}
+                  onClick={() => setSent(true)}
                   className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-clay"
                 >
                   <Icon name="mail" className="h-3 w-3" />

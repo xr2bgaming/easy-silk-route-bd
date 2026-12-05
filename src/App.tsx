@@ -23,6 +23,7 @@ import {
   type SortKey,
 } from "./data/shop";
 import { makeOrderStatusTimeline, type AdminOrder } from "./data/orders";
+import { backendConfigured, pushOrderRemoteDetailed } from "./data/backend";
 import { saveOrder } from "./utils/orderStore";
 
 const CART_KEY = "esr-shop-cart-v1";
@@ -229,6 +230,21 @@ export default function App() {
     };
 
     saveOrder(order);
+
+    // Send it to the shared Supabase database straight away so the owner sees it
+    // even if the customer never opens WhatsApp.
+    if (backendConfigured()) {
+      void pushOrderRemoteDetailed(order).then((result) => {
+        if (!result.ok) {
+          console.warn("[orders] Supabase save failed", result);
+          setToast({
+            id: Date.now(),
+            message: "Order saved on this device, but the shop's database did not receive it. Please send it on WhatsApp.",
+          });
+        }
+      });
+    }
+
     setCart([]);
     setPromoApplied(false);
     return order;

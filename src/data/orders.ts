@@ -40,7 +40,7 @@ export type AdminOrder = {
 export const ORDERS_KEY = "esr-shop-orders-v1";
 export const SEED_FLAG = "esr-shop-orders-seeded-v2";
 export const ADMIN_SESSION_KEY = "esr-admin-session";
-export const ADMIN_PIN = "336635";
+export const ADMIN_PIN = "";
 
 export const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
   { value: "new", label: "New" },

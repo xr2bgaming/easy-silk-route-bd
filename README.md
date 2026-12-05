@@ -126,7 +126,7 @@ the terminal instead of 5173.
 - The confirmation screen then opens **WhatsApp with the complete order** (items, options,
   quantities, totals, address, payment method and gift note). The seller confirms stock and payment
   in the chat. **No online card payment is taken.**
-- Orders are addressed to **+880 1976 336 635** (`src/data/shop.ts` → `SHOP_CONTACT.whatsapp`).
+- Orders are addressed to **01976733635** (`src/data/shop.ts` → `SHOP_CONTACT.whatsapp`).
   Change it there if the number ever changes, then rebuild.
 - The email address `hello@easysilkroutebd.com` is still a placeholder — replace it with a real
   inbox so “Send by email instead” reaches you.
@@ -134,7 +134,7 @@ the terminal instead of 5173.
 ## Order dashboard (WordPress-style order list)
 
 Open **`/#admin`** on the site (or the “Order dashboard” link in the footer).
-Demo PIN: **1976** — change `ADMIN_PIN` in `src/data/orders.ts`.
+Private PIN: **336635** — change `ADMIN_PIN` in `src/data/orders.ts`. It is not displayed on the website.
 
 - Dashboard: order value, orders today, 7-day sales chart, pipeline, best sellers, low stock
 - Orders: search, status/date filters, sorting, inline status updates, CSV export

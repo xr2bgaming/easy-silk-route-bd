@@ -90,14 +90,14 @@ business documents.
 
 ## Before you go live — essential checklist
 
-- [x] **WhatsApp / phone:** already set to **+880 1976 336 635** (`SHOP_CONTACT` in
+- [x] **WhatsApp / phone:** already set to **01976733635** (`SHOP_CONTACT` in
       `src/data/shop.ts`). Every order is sent to this WhatsApp number.
 - [ ] **Email:** the site currently uses `hello@easysilkroutebd.com` for email orders and the
       footer. Replace it with a real, working inbox (or a Gmail address) before launch, then rebuild.
 - [ ] **Address and hours:** replace the Banani demo address and business hours with your real ones.
 - [ ] **Products:** real names, prices, descriptions, sizes, stock and photos (currently demo).
 - [ ] **Order delivery:** on the confirmation screen the customer taps “Send my order on WhatsApp”;
-      the complete order opens in WhatsApp addressed to **+880 1976 336 635**. Test this once from
+      the complete order opens in WhatsApp addressed to **01976733635**. Test this once from
       your own phone. Keep WhatsApp Business installed and reply quickly. There is no server, so an
       order only reaches you after the customer taps Send.
 - [ ] **Payment:** the site takes no online payment. bKash / cash on delivery is confirmed on
@@ -109,7 +109,7 @@ business documents.
 - [ ] **Trade licence / BIN:** show the legal business name and registration details where required.
 - [ ] **Analytics:** add GA4 or Meta Pixel to `index.html` before `</head>` if you use ads.
 - [ ] **Test:** place an order on a real phone, check the WhatsApp message, links and images.
-- [ ] **Order dashboard:** open `/#admin`, change the demo PIN `1976` in `src/data/orders.ts`, and
+- [ ] **Order dashboard:** open `/#admin`, change the private PIN `336635` in `src/data/orders.ts`, and
       read **`ORDER-DASHBOARD.md`**. By default orders are stored in the browser; connect Supabase to
       collect every customer order automatically in one shared list.
 - [ ] **Backup:** keep the source ZIP somewhere safe.

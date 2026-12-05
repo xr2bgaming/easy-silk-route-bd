@@ -3,7 +3,7 @@
 Open **`/#admin`** on the live site (for example `https://your-site.com/#admin`) or click
 **“Order dashboard”** in the shop footer.
 
-**Demo PIN: `1976`** — change it in `src/data/orders.ts` → `ADMIN_PIN`.
+**Private staff PIN: `336635`** — change it in `src/data/orders.ts` → `ADMIN_PIN` (it is no longer shown on the website).
 
 ---
 
@@ -30,7 +30,7 @@ Out of the box the shop is a **static site**. There is no server, so:
 - The dashboard reads orders from **the browser it is opened in**.
 - Therefore, on a customer's phone the order will **not** automatically appear in your dashboard.
 - The order still reaches you because the confirmation screen opens **WhatsApp** addressed to
-  **+880 1976 336 635**, with the complete order.
+  **01976733635**, with the complete order.
 
 This is fine to start: you receive orders on WhatsApp and can add them to the dashboard manually.
 For a true WordPress-style list that collects every order automatically, connect the included
@@ -39,6 +39,11 @@ Supabase option below (free, ~10 minutes).
 ---
 
 ## Connect the shared order database (Supabase)
+
+> **Easiest way:** open **Admin → Settings → Shared orders database**. Copy the SQL with the
+> **Copy SQL** button, run it in Supabase, then paste your Project URL and anon public key into the
+> **Connect your database** fields and press **Save connection**. No code edit or rebuild is needed.
+> The dashboard then pulls every customer order every 30 seconds.
 
 ### 1. Create the project
 1. Sign up at **https://supabase.com** (free).
@@ -103,7 +108,7 @@ first launch, but before scaling you should:
 `src/data/orders.ts`:
 
 ```ts
-export const ADMIN_PIN = "1976";
+export const ADMIN_PIN = "336635";
 ```
 
 This PIN is a simple screen lock inside the page, **not** real server authentication. The admin
@@ -114,7 +119,7 @@ open the dashboard. Use Supabase Auth for real protection.
 
 ## Daily workflow
 
-1. Customer orders → WhatsApp message arrives on **+880 1976 336 635**.
+1. Customer orders → WhatsApp message arrives on **01976733635**.
 2. Confirm stock and delivery in chat; agree bKash or cash on delivery.
 3. In the dashboard mark the order **Confirmed**.
 4. Pack it, mark **Packed**, book the courier, mark **Shipped**.
@@ -147,6 +152,6 @@ src/utils/orderStore.ts        save/update/delete, CSV, invoice printing, sync
 
 1. Open the shop and place a test order (any details).
 2. Press **Send my order on WhatsApp** to check the message.
-3. Open `/#admin`, enter **1976**.
+3. Open `/#admin`, enter **336635**.
 4. Your test order appears under **Orders** as **New**.
 5. Change the status, add a note, open **Invoice**.

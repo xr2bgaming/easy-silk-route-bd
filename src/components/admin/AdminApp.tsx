@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { backendConfigured } from "../../data/backend";
 import {
   ADMIN_PIN,
   ADMIN_SESSION_KEY,
@@ -96,7 +97,7 @@ function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             </div>
           </div>
           <p className="relative text-[8px] uppercase tracking-[0.16em] text-silk/25">
-            Dhaka · Bangladesh · +880 1976 336 635
+            Dhaka · Bangladesh · 01976733635
           </p>
         </div>
 
@@ -145,11 +146,10 @@ function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
                 </button>
               </form>
 
-              <div className="mt-4 rounded-lg border border-line bg-silk/70 px-3 py-2.5 text-[9px] leading-relaxed text-muted">
-                <strong className="font-semibold text-ink">Demo PIN: {ADMIN_PIN}</strong> — change it in{" "}
-                <span className="font-mono">src/data/orders.ts</span>. This is a screen lock, not a
-                secure server login.
-              </div>
+              <p className="mt-4 flex items-start gap-1.5 text-[9px] leading-relaxed text-muted">
+                <Icon name="lock" className="mt-0.5 h-3 w-3 shrink-0 text-clay" />
+                Staff only. If you have forgotten the PIN, ask the shop owner. It is not shown publicly.
+              </p>
 
               <div className="mt-5 flex items-center justify-between gap-2 border-t border-line pt-3.5 text-[9px]">
                 <a href="#top" className="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-clay">
@@ -179,6 +179,9 @@ export function AdminApp() {
   const [activeOrder, setActiveOrder] = useState<AdminOrder | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+  const [shared, setShared] = useState<boolean>(() => backendConfigured());
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -209,6 +212,37 @@ export function AdminApp() {
     if (!authed) return;
     setOrders(loadOrders());
   }, [authed]);
+
+  // Pull orders placed by customers on other devices (Supabase mode).
+  useEffect(() => {
+    if (!authed || !shared) return;
+    let cancelled = false;
+
+    const pull = async () => {
+      setSyncing(true);
+      const merged = await syncOrdersFromServer();
+      if (cancelled) return;
+      setSyncing(false);
+      if (!merged) return;
+      setOrders(merged);
+      setLastSync(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    };
+
+    void pull();
+    const timer = window.setInterval(() => void pull(), 30000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void pull();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
+    };
+  }, [authed, shared]);
 
   const notify = (message: string) => setToast(message);
 
@@ -267,11 +301,17 @@ export function AdminApp() {
   };
 
   const handleSync = async (): Promise<"ok" | "off" | "error"> => {
+    setSyncing(true);
     const result = await syncOrdersFromServer();
-    if (result === null) return "off";
-    if (result.length === 0 && orders.length > 0) return "error";
+    setSyncing(false);
+    if (result === null) {
+      setShared(backendConfigured());
+      return backendConfigured() ? "error" : "off";
+    }
+    setShared(true);
     refresh(result);
-    notify("Orders synced");
+    setLastSync(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    notify("Orders synced from every device");
     return "ok";
   };
 
@@ -406,7 +446,11 @@ export function AdminApp() {
             </p>
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1 rounded-full bg-silk px-2.5 py-1 text-[8.5px] font-semibold text-ink">
-                <span className="h-1.5 w-1.5 rounded-full bg-forest" />
+                <span className={`h-1.5 w-1.5 rounded-full ${shared ? "bg-forest" : "bg-gold"}`} />
+                {shared ? `Live orders · ${syncing ? "syncing…" : lastSync ? `synced ${lastSync}` : "connected"}` : "This device only"}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-silk px-2.5 py-1 text-[8.5px] font-semibold text-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-clay" />
                 {orders.length} orders
               </span>
               <span className="text-[8.5px] text-muted">

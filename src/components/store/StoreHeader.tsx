@@ -115,9 +115,9 @@ export function StoreHeader({
               className="hidden items-center gap-1.5 text-silk/65 transition-colors hover:text-white sm:flex"
             >
               <Icon name="whatsapp" className="h-3 w-3" />
-              Track order
+              <span className="hidden sm:inline">Order / track:</span> {SHOP_CONTACT.phoneDisplay}
             </a>
-            <a href="#help" className="hidden text-silk/65 transition-colors hover:text-white sm:block">
+            <a href="#help" className="hidden text-silk/65 transition-colors hover:text-white md:block">
               Help
             </a>
             <a

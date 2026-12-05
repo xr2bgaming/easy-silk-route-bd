@@ -51,10 +51,12 @@ Supabase option below (free, ~10 minutes).
 3. Wait for the database to be ready.
 
 ### 2. Create the orders table
-Open **SQL Editor → New query**, paste and run:
+Open **SQL Editor → New query**, paste and run the whole block below.
+The full copy is also in **`SUPABASE-SQL.sql`**, and inside the dashboard behind
+**Settings → Copy SQL** (the easiest way — it copies this exact script).
 
 ```sql
-create table if not exists orders (
+create table if not exists public.orders (
   id text primary key,
   created_at timestamptz not null default now(),
   status text not null default 'new',
@@ -64,23 +66,36 @@ create table if not exists orders (
   payload jsonb not null
 );
 
-alter table orders enable row level security;
+alter table public.orders enable row level security;
 
--- The shop (public anon key) may create orders
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.orders to anon;
+
+drop policy if exists "shop can insert orders" on public.orders;
 create policy "shop can insert orders"
-  on orders for insert to anon with check (true);
+  on public.orders for insert to anon with check (true);
 
--- The dashboard reads and updates orders
+drop policy if exists "dashboard can read orders" on public.orders;
 create policy "dashboard can read orders"
-  on orders for select to anon using (true);
+  on public.orders for select to anon using (true);
 
+drop policy if exists "dashboard can update orders" on public.orders;
 create policy "dashboard can update orders"
-  on orders for update to anon using (true);
+  on public.orders for update to anon using (true) with check (true);
+
+drop policy if exists "dashboard can delete orders" on public.orders;
+create policy "dashboard can delete orders"
+  on public.orders for delete to anon using (true);
+
+create index if not exists orders_created_at_idx on public.orders (created_at desc);
 ```
+
+It is safe to run twice — it never deletes your existing orders.
 
 ### 3. Paste your keys
 In Supabase open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
-Edit `src/data/backend.ts`:
+Then either paste the URL and key into the dashboard (Settings → Connect your database → Save
+connection), **or** hard-code them in `src/data/backend.ts`:
 
 ```ts
 export const BACKEND = {

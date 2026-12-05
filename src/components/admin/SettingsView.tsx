@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { backendConfigured } from "../../data/backend";
-import { ADMIN_PIN, type AdminOrder } from "../../data/orders";
+import {
+  backendConfigured,
+  getBackendConfig,
+  saveBackendConfig,
+} from "../../data/backend";
+import type { AdminOrder } from "../../data/orders";
 import { SHOP_CONTACT } from "../../data/shop";
 import { Icon } from "../Icons";
 import { AdminButton, AdminPageHeader } from "./shared";
@@ -26,6 +30,55 @@ export function SettingsView({
 }: SettingsViewProps) {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
+  const [sqlCopied, setSqlCopied] = useState(false);
+  const [url, setUrl] = useState(() => getBackendConfig().supabaseUrl);
+  const [anonKey, setAnonKey] = useState(() => getBackendConfig().supabaseAnonKey);
+  const [connectMessage, setConnectMessage] = useState("");
+  const [connected, setConnected] = useState(() => backendConfigured());
+
+  const SETUP_SQL = `create table if not exists public.orders (
+  id text primary key,
+  created_at timestamptz not null default now(),
+  status text not null default 'new',
+  customer_name text,
+  customer_phone text,
+  total numeric default 0,
+  payload jsonb not null
+);
+
+alter table public.orders enable row level security;
+
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.orders to anon;
+
+drop policy if exists "shop can insert orders" on public.orders;
+create policy "shop can insert orders"
+  on public.orders for insert to anon with check (true);
+
+drop policy if exists "dashboard can read orders" on public.orders;
+create policy "dashboard can read orders"
+  on public.orders for select to anon using (true);
+
+drop policy if exists "dashboard can update orders" on public.orders;
+create policy "dashboard can update orders"
+  on public.orders for update to anon using (true) with check (true);
+
+drop policy if exists "dashboard can delete orders" on public.orders;
+create policy "dashboard can delete orders"
+  on public.orders for delete to anon using (true);
+
+create index if not exists orders_created_at_idx
+  on public.orders (created_at desc);`;
+
+  const copySql = async () => {
+    try {
+      await navigator.clipboard.writeText(SETUP_SQL);
+      setSqlCopied(true);
+      window.setTimeout(() => setSqlCopied(false), 2500);
+    } catch {
+      setSqlCopied(false);
+    }
+  };
   const demoCount = orders.filter((order) => order.isDemo).length;
 
   const runSync = async () => {
@@ -86,8 +139,9 @@ export function SettingsView({
             <h2 className="text-[11px] font-semibold text-ink">Dashboard access</h2>
           </div>
           <p className="mt-2.5 text-[9.5px] leading-relaxed text-muted">
-            The dashboard opens at <span className="font-mono text-ink">/#admin</span> and asks for a PIN.
-            The current PIN is <span className="rounded bg-silk px-1.5 py-0.5 font-mono font-semibold text-ink">{ADMIN_PIN}</span>.
+            The dashboard opens at <span className="font-mono text-ink">/#admin</span> and asks for your
+            private staff PIN. The PIN is stored in your code and is no longer displayed anywhere on
+            the website.
           </p>
           <div className="mt-3 rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-2 text-[8.5px] leading-relaxed text-[#5f4719]">
             <strong className="font-semibold">Important:</strong> this PIN is a simple screen lock inside
@@ -112,16 +166,124 @@ export function SettingsView({
             </span>
           </div>
           <p className="mt-2.5 text-[9.5px] leading-relaxed text-muted">
-            Right now orders are stored in this browser only — perfect for testing, but a customer&apos;s
-            order on their phone will not appear here automatically. Connect the included Supabase
-            option to collect orders from every device into this same list.
+            {connected
+              ? "Connected. New customer orders from any phone or computer are pulled into this dashboard automatically (every 30 seconds, and whenever you return to this tab)."
+              : "Not connected yet. Orders are currently saved only in the browser where they were placed. Connect the free Supabase database once, and every customer order — from any phone — will appear in this dashboard automatically."}
           </p>
+
+          {!backendConfigured() && (
+            <ol className="mt-2.5 space-y-1.5 text-[8.5px] leading-relaxed text-muted">
+              <li>
+                <strong className="text-ink">1.</strong> Create a free project at supabase.com
+              </li>
+              <li>
+                <strong className="text-ink">2.</strong> SQL Editor → paste the SQL below → Run
+              </li>
+              <li>
+                <strong className="text-ink">3.</strong> Project Settings → API → copy the Project URL
+                and the <span className="font-mono">anon public</span> key
+              </li>
+              <li>
+                <strong className="text-ink">4.</strong> Paste both into{" "}
+                <span className="font-mono">src/data/backend.ts</span> and rebuild (the shop owner can
+                ask the developer to do this once)
+              </li>
+            </ol>
+          )}
+
+          <div className="mt-3 rounded-lg border border-line bg-paper/80 p-3">
+            <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-ink">
+              Connect your database
+            </p>
+            <div className="mt-2 space-y-1.5">
+              <label htmlFor="backend-url" className="sr-only">Supabase project URL</label>
+              <input
+                id="backend-url"
+                type="url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                placeholder="https://YOUR-PROJECT.supabase.co"
+                className="w-full rounded-md border border-line bg-white px-2 py-1.5 font-mono text-[8.5px] text-ink placeholder:text-muted/50 focus:border-forest focus:outline-none"
+              />
+              <label htmlFor="backend-key" className="sr-only">Supabase anon public key</label>
+              <input
+                id="backend-key"
+                type="password"
+                value={anonKey}
+                onChange={(event) => setAnonKey(event.target.value)}
+                placeholder="anon public key (eyJ...)"
+                className="w-full rounded-md border border-line bg-white px-2 py-1.5 font-mono text-[8.5px] text-ink placeholder:text-muted/50 focus:border-forest focus:outline-none"
+              />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const cleanUrl = url.trim().replace(/\/$/, "");
+                  if (!/^https:\/\/[^\s]+$/.test(cleanUrl) || anonKey.trim().length < 20) {
+                    setConnectMessage("Enter the full https:// project URL and the anon public key.");
+                    return;
+                  }
+                  saveBackendConfig({ supabaseUrl: cleanUrl, supabaseAnonKey: anonKey.trim(), table: "orders" });
+                  setConnected(true);
+                  setConnectMessage("Saved on this device. Press “Sync now” to pull the first orders.");
+                }}
+                className="rounded-full bg-ink px-3 py-1.5 text-[8.5px] font-semibold text-white hover:bg-forest"
+              >
+                Save connection
+              </button>
+              {connected && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveBackendConfig(null);
+                    setConnected(false);
+                    setUrl("");
+                    setAnonKey("");
+                    setConnectMessage("Disconnected. Orders will stay in this browser only.");
+                  }}
+                  className="rounded-full border border-line px-3 py-1.5 text-[8.5px] font-semibold text-muted hover:border-clay/40 hover:text-clay"
+                >
+                  Disconnect
+                </button>
+              )}
+              <span className="text-[8px] text-muted">Saved only in this browser.</span>
+            </div>
+            {connectMessage && <p className="mt-1.5 text-[8px] font-medium text-clay">{connectMessage}</p>}
+          </div>
+
+          <div className="mt-2.5 rounded-lg border border-line bg-paper/80 p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-ink">
+                Database SQL {connected ? "· already set up" : "· copy & run once"}
+              </p>
+              <button
+                type="button"
+                onClick={() => void copySql()}
+                className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-1 text-[8px] font-semibold text-ink hover:border-ink/40"
+              >
+                <Icon name={sqlCopied ? "check" : "file"} className="h-2.5 w-2.5" />
+                {sqlCopied ? "Copied" : "Copy SQL"}
+              </button>
+            </div>
+            {connected && url && (
+              <p className="mt-1.5 truncate font-mono text-[7.5px] text-muted">{url} · table orders</p>
+            )}
+          </div>
+
           <div className="mt-3 flex flex-wrap gap-2">
-            <AdminButton icon="refresh" onClick={() => void runSync()} tone="primary">
+            <AdminButton
+              icon="refresh"
+              onClick={() => {
+                setConnected(backendConfigured());
+                void runSync();
+              }}
+              tone="primary"
+            >
               {syncing ? "Syncing…" : "Sync now"}
             </AdminButton>
             <span className="inline-flex items-center rounded-full border border-line bg-paper px-3 py-2 text-[8.5px] font-medium text-muted">
-              Setup guide: ORDER-DASHBOARD.md
+              Guide: ORDER-DASHBOARD.md
             </span>
           </div>
           {syncMessage && <p className="mt-2 text-[8.5px] font-medium text-clay">{syncMessage}</p>}

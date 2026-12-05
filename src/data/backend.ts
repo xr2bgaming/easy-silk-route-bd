@@ -14,20 +14,51 @@ export const BACKEND = {
   table: "orders",
 };
 
+const OVERRIDE_KEY = "esr-backend-config-v1";
+
+export type BackendConfig = { supabaseUrl: string; supabaseAnonKey: string; table: string };
+
+/** The dashboard can save its own connection in this browser (no rebuild needed). */
+export function getBackendConfig(): BackendConfig {
+  try {
+    const raw = JSON.parse(localStorage.getItem(OVERRIDE_KEY) ?? "null") as Partial<BackendConfig> | null;
+    if (raw?.supabaseUrl && raw?.supabaseAnonKey) {
+      return {
+        supabaseUrl: raw.supabaseUrl,
+        supabaseAnonKey: raw.supabaseAnonKey,
+        table: raw.table || BACKEND.table,
+      };
+    }
+  } catch {
+    // fall through to the code-level defaults
+  }
+  return { ...BACKEND };
+}
+
+export function saveBackendConfig(config: BackendConfig | null): void {
+  try {
+    if (config) localStorage.setItem(OVERRIDE_KEY, JSON.stringify(config));
+    else localStorage.removeItem(OVERRIDE_KEY);
+  } catch {
+    // Ignore storage restrictions.
+  }
+}
+
 export function backendConfigured(): boolean {
-  return Boolean(
-    BACKEND.supabaseUrl.trim() && BACKEND.supabaseAnonKey.trim() && BACKEND.table.trim()
-  );
+  const config = getBackendConfig();
+  return Boolean(config.supabaseUrl.trim() && config.supabaseAnonKey.trim() && config.table.trim());
 }
 
 function endpoint(query = ""): string {
-  return `${BACKEND.supabaseUrl.replace(/\/$/, "")}/rest/v1/${BACKEND.table}${query}`;
+  const config = getBackendConfig();
+  return `${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/${config.table}${query}`;
 }
 
 function headers(): HeadersInit {
+  const config = getBackendConfig();
   return {
-    apikey: BACKEND.supabaseAnonKey,
-    Authorization: `Bearer ${BACKEND.supabaseAnonKey}`,
+    apikey: config.supabaseAnonKey,
+    Authorization: `Bearer ${config.supabaseAnonKey}`,
     "Content-Type": "application/json",
   };
 }

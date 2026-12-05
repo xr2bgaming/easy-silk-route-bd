@@ -79,7 +79,7 @@ export const DHAKA_ZONE = ["Dhaka", "Gazipur", "Narayanganj"];
 
 export const SHOP_CONTACT = {
   email: "hello@easysilkroutebd.com",
-  phoneDisplay: "+880 1976 336 635",
+  phoneDisplay: "01976733635",
   phoneHref: "+8801976336635",
   whatsapp: "8801976336635",
   address: "House 12, Road 5, Banani, Dhaka 1213",

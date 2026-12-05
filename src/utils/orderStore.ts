@@ -249,7 +249,7 @@ export function printInvoice(order: AdminOrder): void {
     <div>
       <div class="brand">EASY SILK ROUTE BD</div>
       <div class="tag">HANDMADE IN BANGLADESH · SHOP</div>
-      <div class="muted" style="margin-top:6px;">Banani, Dhaka · +880 1976 336 635</div>
+      <div class="muted" style="margin-top:6px;">Banani, Dhaka · WhatsApp 01976733635</div>
     </div>
     <div style="text-align:right;">
       <h1>INVOICE</h1>
@@ -302,7 +302,7 @@ export function printInvoice(order: AdminOrder): void {
 
   <div class="footer">
     Thank you for choosing Easy Silk Route BD. Each piece is handmade and hand-checked.<br>
-    Questions? WhatsApp +880 1976 336 635 · hello@easysilkroutebd.com
+    Questions? WhatsApp 01976733635 · hello@easysilkroutebd.com
   </div>
   <script>window.onload = function () { window.print(); };</script>
 </body></html>`;

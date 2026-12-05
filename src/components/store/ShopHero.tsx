@@ -1,7 +1,11 @@
 import { formatBDT, IMAGES, PRODUCTS, VALUE_PROPS } from "../../data/shop";
+import { getVisibleProducts } from "../../utils/productStore";
 import { Icon } from "../Icons";
 
-const HERO_PRODUCT = PRODUCTS.find((product) => product.id === "kantha-throw") ?? PRODUCTS[0];
+function heroProduct() {
+  const visible = getVisibleProducts();
+  return visible.find((product) => product.id === "kantha-throw") ?? visible[0] ?? PRODUCTS[0];
+}
 
 const MARQUEE_ITEMS = [
   "Handmade in Bangladesh",
@@ -18,6 +22,8 @@ type ShopHeroProps = {
 };
 
 export function ShopHero({ onProductOpen, onAddHero }: ShopHeroProps) {
+  const HERO_PRODUCT = heroProduct();
+
   return (
     <section className="relative overflow-hidden bg-silk" aria-labelledby="hero-title">
       <div className="pointer-events-none absolute inset-0">

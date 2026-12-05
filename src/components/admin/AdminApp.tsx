@@ -17,6 +17,7 @@ import {
   printInvoice,
   removeDemoOrders,
   removeOrder,
+  removeOrders,
   restoreDemoOrders,
   saveOrderNote,
   syncOrdersFromServer,
@@ -232,6 +233,14 @@ export function AdminApp() {
     notify("Internal note saved");
   };
 
+  const handleDeleteMany = (ids: string[]) => {
+    if (ids.length === 0) return;
+    const remaining = removeOrders(ids);
+    refresh(remaining);
+    setActiveOrder((current) => (current && ids.includes(current.id) ? null : current));
+    notify(`${ids.length} ${ids.length === 1 ? "order" : "orders"} deleted`);
+  };
+
   const handleDelete = (order: AdminOrder) => {
     if (!window.confirm(`Delete ${order.id}? This cannot be undone.`)) return;
     removeOrder(order.id);
@@ -422,6 +431,7 @@ export function AdminApp() {
               orders={orders}
               onOpenOrder={setActiveOrder}
               onStatusChange={handleStatus}
+              onDeleteOrders={handleDeleteMany}
               onExport={handleExport}
             />
           )}

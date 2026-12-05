@@ -60,6 +60,23 @@ export const OUTSIDE_SHIPPING = 130;
 export const PROMO_CODE = "SILK10";
 export const PROMO_PERCENT = 10;
 
+/** All 64 districts of Bangladesh, so any customer can check out. */
+export const BD_DISTRICTS = [
+  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura", "Brahmanbaria",
+  "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga", "Cox's Bazar", "Cumilla",
+  "Dhaka", "Dinajpur", "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj",
+  "Habiganj", "Jamalpur", "Jashore", "Jhalokathi", "Jhenaidah", "Joypurhat", "Khagrachhari",
+  "Khulna", "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur",
+  "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon",
+  "Narail", "Narayanganj", "Narsingdi", "Natore", "Netrokona", "Nilphamari", "Noakhali",
+  "Pabna", "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi", "Rangamati",
+  "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj", "Sylhet",
+  "Tangail", "Thakurgaon",
+];
+
+/** Districts that count as "inside Dhaka" for delivery pricing. */
+export const DHAKA_ZONE = ["Dhaka", "Gazipur", "Narayanganj"];
+
 export const SHOP_CONTACT = {
   email: "hello@easysilkroutebd.com",
   phoneDisplay: "+880 1976 336 635",

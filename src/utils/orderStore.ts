@@ -91,6 +91,15 @@ export function removeOrder(id: string): void {
   void deleteOrderRemote(id);
 }
 
+/** Deletes several orders at once. Returns the remaining list. */
+export function removeOrders(ids: string[]): AdminOrder[] {
+  const idSet = new Set(ids);
+  const remaining = loadOrders().filter((entry) => !idSet.has(entry.id));
+  persistOrders(remaining);
+  ids.forEach((id) => void deleteOrderRemote(id));
+  return remaining;
+}
+
 export function removeDemoOrders(): AdminOrder[] {
   const remaining = loadOrders().filter((entry) => !entry.isDemo);
   persistOrders(remaining);

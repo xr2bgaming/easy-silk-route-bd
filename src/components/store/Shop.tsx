@@ -8,6 +8,7 @@ import {
   type Product,
   type SortKey,
 } from "../../data/shop";
+import { getVisibleProducts } from "../../utils/productStore";
 import { cn } from "../../utils/cn";
 import { Icon } from "../Icons";
 import { Reveal } from "../Reveal";
@@ -156,7 +157,8 @@ export function Shop({
 
   const filtered = useMemo(() => {
     const normalized = searchQuery.trim().toLowerCase();
-    const items = PRODUCTS.filter((product) => {
+    const visibleIds = new Set(getVisibleProducts().map((product) => product.id));
+    const items = PRODUCTS.filter((product) => visibleIds.has(product.id)).filter((product) => {
       const matchesCategory = category === "All" || product.category === category;
       const matchesQuery =
         !normalized ||
@@ -206,10 +208,11 @@ export function Shop({
         <div className="mt-6 flex flex-col gap-4">
           <div className="hide-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {CATEGORIES.map((item) => {
+              const visible = getVisibleProducts();
               const count =
                 item.name === "All"
-                  ? PRODUCTS.length
-                  : PRODUCTS.filter((product) => product.category === item.name).length;
+                  ? visible.length
+                  : visible.filter((product) => product.category === item.name).length;
               const isActive = category === item.name;
               return (
                 <button

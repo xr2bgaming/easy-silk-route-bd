@@ -15,13 +15,16 @@ type OrdersViewProps = {
   orders: AdminOrder[];
   onOpenOrder: (order: AdminOrder) => void;
   onStatusChange: (order: AdminOrder, status: OrderStatus) => void;
+  onDeleteOrders: (ids: string[]) => void;
   onExport: () => void;
 };
 
 type DateFilter = "all" | "today" | "7" | "30";
 type SortKey = "newest" | "oldest" | "highest" | "lowest";
 
-export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: OrdersViewProps) {
+export function OrdersView({ orders, onOpenOrder, onStatusChange, onDeleteOrders, onExport }: OrdersViewProps) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<OrderStatus | "all">("all");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
@@ -64,6 +67,25 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
   }, [orders, query, status, dateFilter, sort]);
 
   const filteredValue = filtered.filter((order) => order.status !== "cancelled").reduce((sum, order) => sum + order.total, 0);
+  const filteredIds = filtered.map((order) => order.id);
+  const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selected.includes(id));
+
+  const toggleSelect = (id: string) => {
+    setSelected((current) =>
+      current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    setSelected(allSelected ? [] : filteredIds);
+  };
+
+  const deleteSelected = () => {
+    if (selected.length === 0) return;
+    if (!window.confirm(`Delete ${selected.length} selected ${selected.length === 1 ? "order" : "orders"}?\n\nThis cannot be undone. Export a CSV first if you need a record.`)) return;
+    onDeleteOrders(selected);
+    setSelected([]);
+  };
 
   return (
     <div className="space-y-4">
@@ -75,6 +97,9 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
           <>
             <AdminButton icon="download" onClick={onExport}>
               Export CSV
+            </AdminButton>
+            <AdminButton icon="trash" tone="danger" onClick={deleteSelected}>
+              Delete selected{selected.length > 0 ? ` (${selected.length})` : ""}
             </AdminButton>
             <AdminButton icon="refresh" onClick={() => window.location.reload()}>
               Refresh
@@ -159,6 +184,61 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white/70 px-3 py-2 text-[9.5px] text-muted">
+        <label className="flex cursor-pointer items-center gap-2 font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={allSelected}
+            onChange={toggleSelectAll}
+            aria-label="Select all visible orders"
+            className="h-3.5 w-3.5 accent-[#12372C]"
+          />
+          Select all visible ({filtered.length})
+        </label>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={deleteSelected}
+            disabled={selected.length === 0}
+            className="inline-flex items-center gap-1 rounded-full border border-clay/25 bg-clay/5 px-2.5 py-1 text-[9px] font-semibold text-clay transition-colors hover:bg-clay/10 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Icon name="trash" className="h-3 w-3" />
+            Delete selected ({selected.length})
+          </button>
+          {!confirmDeleteAll ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteAll(true)}
+              className="text-[9px] font-semibold text-muted underline decoration-line underline-offset-2 hover:text-clay"
+            >
+              Delete all shown
+            </button>
+          ) : (
+            <span className="flex items-center gap-1.5">
+              <span className="text-[9px] font-medium text-clay">Delete {filtered.length} orders?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onDeleteOrders(filteredIds);
+                  setSelected([]);
+                  setConfirmDeleteAll(false);
+                }}
+                className="rounded-full bg-clay px-2 py-1 text-[8.5px] font-bold text-white hover:bg-clay-dark"
+              >
+                Yes, delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteAll(false)}
+                className="rounded-full border border-line px-2 py-1 text-[8.5px] font-semibold text-muted"
+              >
+                Cancel
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[9.5px] text-muted">
         <p>
           <span className="font-semibold text-ink">{filtered.length}</span>{" "}
@@ -195,6 +275,15 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-line bg-silk/60 text-[8px] uppercase tracking-[0.11em] text-muted">
+                  <th className="w-8 px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleSelectAll}
+                      aria-label="Select all orders"
+                      className="h-3 w-3 accent-[#12372C]"
+                    />
+                  </th>
                   <th className="px-3.5 py-2.5 font-semibold">Order</th>
                   <th className="px-3 py-2.5 font-semibold">Customer</th>
                   <th className="px-3 py-2.5 font-semibold">Items</th>
@@ -211,6 +300,15 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
                     className="cursor-pointer transition-colors hover:bg-silk/40"
                     onClick={() => onOpenOrder(order)}
                   >
+                    <td className="px-3 py-2.5" onClick={(event) => event.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(order.id)}
+                        onChange={() => toggleSelect(order.id)}
+                        aria-label={`Select order ${order.id}`}
+                        className="h-3 w-3 accent-[#12372C]"
+                      />
+                    </td>
                     <td className="px-3.5 py-2.5">
                       <p className="text-[10px] font-semibold text-ink">{order.id}</p>
                       <p className="mt-0.5 text-[8px] text-muted">{formatOrderDate(order.createdAt)}</p>
@@ -286,7 +384,15 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
             {filtered.map((order) => (
               <div key={order.id} className="rounded-xl border border-line bg-white/70 p-3.5">
                 <div className="flex items-start justify-between gap-2">
-                  <button type="button" onClick={() => onOpenOrder(order)} className="text-left">
+                  <button type="button" onClick={() => onOpenOrder(order)} className="flex items-start gap-2 text-left">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(order.id)}
+                      onChange={() => toggleSelect(order.id)}
+                      onClick={(event) => event.stopPropagation()}
+                      aria-label={`Select order ${order.id}`}
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#12372C]"
+                    />
                     <p className="text-[10.5px] font-semibold text-ink">{order.id}</p>
                     <p className="mt-0.5 text-[8.5px] text-muted">{formatOrderDate(order.createdAt)}</p>
                   </button>
@@ -314,14 +420,28 @@ export function OrdersView({ orders, onOpenOrder, onStatusChange, onExport }: Or
                       </option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => onOpenOrder(order)}
-                    className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-[8.5px] font-semibold text-white"
-                  >
-                    <Icon name="eye" className="h-3 w-3" />
-                    View order
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`Delete order ${order.id}? This cannot be undone.`)) {
+                          onDeleteOrders([order.id]);
+                        }
+                      }}
+                      aria-label={`Delete order ${order.id}`}
+                      className="inline-flex items-center justify-center rounded-full border border-clay/25 bg-clay/5 p-1.5 text-clay"
+                    >
+                      <Icon name="trash" className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenOrder(order)}
+                      className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-[8.5px] font-semibold text-white"
+                    >
+                      <Icon name="eye" className="h-3 w-3" />
+                      View order
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

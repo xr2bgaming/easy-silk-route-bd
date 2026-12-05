@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CATEGORIES,
-  PRODUCTS,
   SHOP_CONTACT,
   STORE_NAV,
   formatBDT,
@@ -9,6 +8,7 @@ import {
   type Product,
 } from "../../data/shop";
 import { cn } from "../../utils/cn";
+import { getVisibleProducts } from "../../utils/productStore";
 import { Icon } from "../Icons";
 import { Logo } from "../Logo";
 
@@ -71,7 +71,7 @@ export function StoreHeader({
 
   const normalizedQuery = query.trim().toLowerCase();
   const results = normalizedQuery
-    ? PRODUCTS.filter((product) =>
+    ? getVisibleProducts().filter((product) =>
         `${product.name} ${product.category} ${product.short} ${product.maker}`
           .toLowerCase()
           .includes(normalizedQuery)
@@ -246,7 +246,9 @@ export function StoreHeader({
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-mono text-[9px] text-muted/50">
-                      {category.name === "All" ? "14" : String(PRODUCTS.filter((p) => p.category === category.name).length).padStart(2, "0")}
+                      {category.name === "All"
+                        ? String(getVisibleProducts().length).padStart(2, "0")
+                        : String(getVisibleProducts().filter((p) => p.category === category.name).length).padStart(2, "0")}
                     </span>
                     <Icon name="arrow-up-right" className="h-4 w-4 text-clay" />
                   </span>

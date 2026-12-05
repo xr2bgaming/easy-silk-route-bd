@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
+  BD_DISTRICTS,
   DHAKA_SHIPPING,
+  DHAKA_ZONE,
   FREE_SHIPPING_THRESHOLD,
   OUTSIDE_SHIPPING,
   SHOP_CONTACT,
@@ -24,21 +26,7 @@ type CheckoutModalProps = {
   onPlaceOrder: (details: CustomerDetails, totals: { shipping: number; total: number }) => PlacedOrder;
 };
 
-const DISTRICTS = [
-  "Dhaka",
-  "Gazipur",
-  "Narayanganj",
-  "Chattogram",
-  "Cox's Bazar",
-  "Sylhet",
-  "Khulna",
-  "Rajshahi",
-  "Barishal",
-  "Rangpur",
-  "Mymensingh",
-  "Cumilla",
-  "Other district",
-];
+const DISTRICTS = [...BD_DISTRICTS, "Other district"];
 
 type FormState = {
   name: string;
@@ -84,7 +72,8 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
     };
   }, [onClose]);
 
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : form.district === "Dhaka" ? DHAKA_SHIPPING : OUTSIDE_SHIPPING;
+  const insideDhaka = DHAKA_ZONE.includes(form.district);
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : insideDhaka ? DHAKA_SHIPPING : OUTSIDE_SHIPPING;
   const total = subtotal - discount + shipping;
   const cartCount = lines.reduce((sum, line) => sum + line.qty, 0);
   const orderCount = order ? order.lines.reduce((sum, line) => sum + line.qty, 0) : 0;
@@ -209,7 +198,7 @@ export function CheckoutModal({ lines, subtotal, discount, promoApplied, onClose
                   {order.customer.payment === "cod" ? "Cash on delivery" : "bKash payment"}
                 </span>
                 <span className="rounded-full border border-line bg-white px-3 py-1.5 text-muted">
-                  {order.customer.district === "Dhaka" ? "Delivery in 1–2 days" : "Delivery in 3–5 days"}
+                  {DHAKA_ZONE.includes(order.customer.district) ? "Delivery in 1–2 days" : "Delivery in 3–5 days"}
                 </span>
               </div>
 

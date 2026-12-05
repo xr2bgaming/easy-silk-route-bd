@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   FREE_SHIPPING_THRESHOLD,
   PROMO_CODE,
+  SHOP_CONTACT,
   formatBDT,
   type CartLine,
   type Product,
@@ -178,6 +179,28 @@ export function CartDrawer({
               <Icon name="shield" className="h-3 w-3" />
               bKash or cash on delivery · No account needed
             </p>
+            <a
+              href={`https://wa.me/${SHOP_CONTACT.whatsapp}?text=${encodeURIComponent(
+                [
+                  "Hello Easy Silk Route BD! I would like to order:",
+                  "",
+                  ...lines.map(
+                    (line) =>
+                      `• ${line.product.name}${line.option ? ` (${line.option})` : ""} × ${line.qty} — ${formatBDT(line.product.price * line.qty)}`
+                  ),
+                  "",
+                  `Total: ${formatBDT(total)}`,
+                  "",
+                  "Please confirm availability and delivery.",
+                ].join("\n")
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full border border-forest/25 bg-forest/5 py-2.5 text-[10px] font-semibold text-forest transition-colors hover:bg-forest/10"
+            >
+              <Icon name="whatsapp" className="h-3.5 w-3.5" />
+              Or order directly on WhatsApp
+            </a>
           </div>
         ) : undefined
       }

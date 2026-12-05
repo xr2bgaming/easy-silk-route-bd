@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Add your live sitemap here after connecting a domain, for example:
-# Sitemap: https://your-domain.com/sitemap.xml

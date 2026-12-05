@@ -54,44 +54,7 @@ export const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
 export const STATUS_META: Record<
   OrderStatus,
   { label: string; badge: string; dot: string; helper: string }
-> = {
-  new: {
-    label: "New",
-    badge: "border-clay/25 bg-clay/10 text-clay",
-    dot: "bg-clay",
-    helper: "Needs your attention",
-  },
-  confirmed: {
-    label: "Confirmed",
-    badge: "border-forest/25 bg-forest/10 text-forest",
-    dot: "bg-forest",
-    helper: "Stock and payment confirmed",
-  },
-  packed: {
-    label: "Packed",
-    badge: "border-gold/40 bg-gold/15 text-[#7a5a1f]",
-    dot: "bg-gold",
-    helper: "Ready for the courier",
-  },
-  shipped: {
-    label: "Shipped",
-    badge: "border-ink/20 bg-ink/10 text-ink",
-    dot: "bg-ink",
-    helper: "On the way to the customer",
-  },
-  delivered: {
-    label: "Delivered",
-    badge: "border-[#3f7a5c]/30 bg-[#3f7a5c]/10 text-[#2f664b]",
-    dot: "bg-[#3f7a5c]",
-    helper: "Completed",
-  },
-  cancelled: {
-    label: "Cancelled",
-    badge: "border-line bg-silk text-muted",
-    dot: "bg-muted/50",
-    helper: "Not proceeding",
-  },
-};
+
 
 export const REVENUE_STATUSES: OrderStatus[] = ["confirmed", "packed", "shipped", "delivered"];
 
@@ -162,106 +125,7 @@ export function makeOrderStatusTimeline(createdAt: string, status: OrderStatus):
 }
 
 const DEMO_CUSTOMERS: (CustomerDetails & { notes?: string })[] = [
-  {
-    name: "Nusrat Hasan",
-    phone: "01711002233",
-    email: "nusrat.h@example.com",
-    address: "House 24, Road 11, Banani",
-    city: "Banani",
-    district: "Dhaka",
-    notes: "Gift wrap, please don't include the receipt.",
-    payment: "cod",
-  },
-  {
-    name: "Tanvir Ahmed",
-    phone: "01822334455",
-    email: "tanvir.a@example.com",
-    address: "Flat 5B, GEC Circle, Nasirabad",
-    city: "Nasirabad",
-    district: "Chattogram",
-    notes: "",
-    payment: "bkash",
-  },
-  {
-    name: "Farhana Islam",
-    phone: "01933445566",
-    email: "farhana@example.com",
-    address: "Road 2, Block C, Banasree",
-    city: "Banasree",
-    district: "Dhaka",
-    notes: "Please call before delivery.",
-    payment: "cod",
-  },
-  {
-    name: "Rezaul Karim",
-    phone: "01644556677",
-    email: "rezaul@example.com",
-    address: "Sector 7, Uttara Model Town",
-    city: "Uttara",
-    district: "Dhaka",
-    notes: "",
-    payment: "bkash",
-  },
-  {
-    name: "Sadia Rahman",
-    phone: "01555667788",
-    email: "sadia.r@example.com",
-    address: "House 8, Shahjalal Uposohor",
-    city: "Uposohor",
-    district: "Sylhet",
-    notes: "",
-    payment: "cod",
-  },
-  {
-    name: "Imran Chowdhury",
-    phone: "01766778899",
-    email: "imran.c@example.com",
-    address: "C&B Road, Barishal Sadar",
-    city: "Barishal",
-    district: "Barishal",
-    notes: "Office delivery, 10am–5pm.",
-    payment: "cod",
-  },
-  {
-    name: "Ayesha Siddika",
-    phone: "01877889900",
-    email: "ayesha.s@example.com",
-    address: "Road 6, Dhanmondi",
-    city: "Dhanmondi",
-    district: "Dhaka",
-    notes: "",
-    payment: "bkash",
-  },
-  {
-    name: "Mahir Hossain",
-    phone: "01988990011",
-    email: "mahir.h@example.com",
-    address: "Kazihata, Rajshahi",
-    city: "Kazihata",
-    district: "Rajshahi",
-    notes: "",
-    payment: "cod",
-  },
-  {
-    name: "Naima Akter",
-    phone: "01699001122",
-    email: "naima.a@example.com",
-    address: "House 3, Road 9, Uttara",
-    city: "Uttara",
-    district: "Dhaka",
-    notes: "Send a WhatsApp update before dispatch.",
-    payment: "cod",
-  },
-  {
-    name: "Rakib Hasan",
-    phone: "01500112233",
-    email: "rakib.h@example.com",
-    address: "Station Road, Cumilla Sadar",
-    city: "Cumilla",
-    district: "Cumilla",
-    notes: "",
-    payment: "bkash",
-  },
+
 ];
 
 const DEMO_LAYOUT: { picks: number[]; daysAgo: number; status: OrderStatus; promo: boolean }[] = [

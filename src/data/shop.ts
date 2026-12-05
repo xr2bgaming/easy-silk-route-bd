@@ -87,7 +87,7 @@ export const SHOP_PHONE_TEL = `+88${SHOP_PHONE_LOCAL}`;
 export const SHOP_PHONE_WA = `88${SHOP_PHONE_LOCAL}`;
 
 export const SHOP_CONTACT = {
-  email: "hello@easysilkroutebd.com",
+  email: "ashrafulli538@gmail.com",
   phoneDisplay: SHOP_PHONE_LOCAL,
   phoneHref: SHOP_PHONE_TEL,
   whatsapp: SHOP_PHONE_WA,
